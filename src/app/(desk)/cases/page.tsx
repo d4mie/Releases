@@ -1,0 +1,99 @@
+import Link from "next/link";
+import { ClockBadge, SampleBadge, StageBadge } from "@/components/bits";
+import { SECTORS, STAGE_LABEL } from "@/domain/labels";
+import { STAGES } from "@/domain/workflow";
+import { todayInLagos } from "@/domain/dates";
+import { listCases } from "@/lib/cases";
+import { ensureReady } from "@/lib/ready";
+
+export default async function CasesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; stage?: string; sector?: string; clock?: string }>;
+}) {
+  const query = await searchParams;
+  const filters = {
+    q: query.q ?? "",
+    stage: query.stage ?? "",
+    sector: query.sector ?? "",
+    clock: query.clock ?? "",
+  };
+  const today = todayInLagos();
+  await ensureReady();
+  const files = await listCases(filters, today);
+  return (
+    <div className="grid gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-4xl">Cases</h1>
+          <p className="text-sm text-ink/70">{files.length} showing. Search looks at the reference, the names, and the summary.</p>
+        </div>
+        <Link className="btn" href="/cases/new">
+          New case
+        </Link>
+      </div>
+      <form className="card grid gap-3 p-4 md:grid-cols-4" method="get">
+        <label className="field md:col-span-4">
+          <span>Search</span>
+          <input className="input" name="q" defaultValue={filters.q} placeholder="Name, company, or reference" />
+        </label>
+        <label className="field">
+          <span>Stage</span>
+          <select className="input" name="stage" defaultValue={filters.stage}>
+            <option value="">Any stage</option>
+            {STAGES.map((stage) => (
+              <option key={stage} value={stage}>
+                {STAGE_LABEL[stage]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Sector</span>
+          <select className="input" name="sector" defaultValue={filters.sector}>
+            <option value="">Any sector</option>
+            {SECTORS.map((sector) => (
+              <option key={sector}>{sector}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Clock</span>
+          <select className="input" name="clock" defaultValue={filters.clock}>
+            <option value="">Any</option>
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+            <option value="due_today">Due today</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </label>
+        <div className="flex items-end">
+          <button className="btn w-full" type="submit">
+            Apply
+          </button>
+        </div>
+      </form>
+      {files.length === 0 ? <p className="text-sm text-ink/70">No files match.</p> : null}
+      <ul className="grid gap-3">
+        {files.map((file) => (
+          <li key={file.id}>
+            <Link href={`/cases/${file.id}`} className="card block p-4 hover:border-forest">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold">{file.ref}</span>
+                <StageBadge stage={file.stage} />
+                <ClockBadge stage={file.stage} deadlineOn={file.deadlineOn} today={today} />
+                {file.isSample ? <SampleBadge /> : null}
+              </span>
+              <span className="mt-2 block text-sm">
+                {file.complainantName} against {file.respondentName}
+              </span>
+              <span className="mt-1 block text-sm text-ink/60">
+                {file.sector} · received {file.receivedOn}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
