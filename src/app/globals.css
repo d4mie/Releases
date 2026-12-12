@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-image: radial-gradient(circle at top, rgba(30, 77, 58, 0.05), transparent 42%);
+}
+
+.field {
+  @apply grid gap-1 text-sm;
+}
+
+.field span {
+  @apply font-medium text-ink/80;
+}
+
+.input {
+  @apply w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink outline-none ring-forest/20 focus:border-forest focus:ring-2;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center rounded-md bg-forest px-4 py-2 text-sm font-semibold text-white transition hover:bg-forest-deep disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-brass {
+  @apply inline-flex items-center justify-center rounded-md bg-brass px-4 py-2 text-sm font-semibold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-ghost {
+  @apply inline-flex items-center justify-center rounded-md border border-line bg-card px-4 py-2 text-sm font-semibold text-ink hover:border-forest;
+}
+
+.btn-danger {
+  @apply inline-flex items-center justify-center rounded-md border border-overdue/30 bg-white px-4 py-2 text-sm font-semibold text-overdue hover:bg-red-50;
+}
+
+.alert {
+  @apply rounded-md border border-overdue/30 bg-red-50 px-3 py-2 text-sm text-overdue;
+}
+
+.ok {
+  @apply rounded-md border border-forest/20 bg-forest-soft px-3 py-2 text-sm text-forest-deep;
+}
+
+.card {
+  @apply rounded-xl border border-line bg-card shadow-file;
+}
+
+.nav-link {
+  @apply rounded-full px-3 py-1 text-paper/80 hover:bg-white/10 hover:text-white;
+}
+
+.nav-link[aria-current="page"] {
+  @apply bg-white/15 text-white;
+}
