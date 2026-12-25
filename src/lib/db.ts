@@ -126,7 +126,7 @@ export async function resetDatabaseForTests(): Promise<void> {
   await sql("select 1");
   await sql(
     `truncate table
-      case_events, cases, case_counters, sessions, login_attempts,
+      ai_calls, case_events, cases, case_counters, sessions, login_attempts,
       officers, templates, holidays, settings
      restart identity cascade`,
   );

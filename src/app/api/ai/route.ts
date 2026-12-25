@@ -2,12 +2,27 @@ import { NextResponse } from "next/server";
 import { classifyReply, mandateCheck, polishDraft } from "@/lib/ai";
 import { getCase } from "@/lib/cases";
 import { isOfficer, jsonError, readJson, requireOfficer, str } from "@/lib/http";
+import { sql, textCell } from "@/lib/db";
+
+async function allowAiCall(officerId: string): Promise<boolean> {
+  const recent = await sql<{ count: string }>(
+    `select count(*)::text as count from ai_calls
+     where officer_id = $1 and created_at > now() - interval '1 hour'`,
+    [officerId],
+  );
+  if (Number(textCell(recent[0]?.count)) >= 30) return false;
+  await sql("insert into ai_calls (officer_id) values ($1)", [officerId]);
+  return true;
+}
 
 export async function POST(request: Request) {
   const officer = await requireOfficer(request);
   if (!isOfficer(officer)) return officer;
   const body = await readJson(request, 40_000);
   if (!body.ok) return jsonError(body.error, 400);
+  if (!(await allowAiCall(officer.id))) {
+    return jsonError("Too many assist requests. Wait a while and try again.", 429);
+  }
   const task = str(body.value.task);
   if (task === "mandate") {
     const caseId = str(body.value.caseId);

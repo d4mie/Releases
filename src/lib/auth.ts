@@ -126,17 +126,22 @@ export async function createOfficer(input: {
 export async function loginOfficer(
   emailRaw: string,
   password: string,
+  client = "unknown",
 ): Promise<{ ok: true; officer: Officer; token: string } | { ok: false; error: string }> {
   const email = normalizeEmail(emailRaw);
+  const clientKey = client.trim().slice(0, 80) || "unknown";
   if (!validEmail(email) || password.length === 0 || password.length > 200) {
     return { ok: false, error: "Email or password is not right." };
   }
-  const recent = await sql<{ count: string }>(
-    `select count(*)::text as count from login_attempts
-     where email = $1 and succeeded = false and created_at > now() - interval '15 minutes'`,
-    [email],
+  const recent = await sql<{ email_count: string; client_count: string }>(
+    `select
+       count(*) filter (where email = $1 and succeeded = false)::text as email_count,
+       count(*) filter (where client_key = $2 and succeeded = false)::text as client_count
+     from login_attempts
+     where created_at > now() - interval '15 minutes'`,
+    [email, clientKey],
   );
-  if (Number(recent[0]?.count ?? 0) >= 8) {
+  if (Number(recent[0]?.email_count ?? 0) >= 8 || Number(recent[0]?.client_count ?? 0) >= 20) {
     return { ok: false, error: "Too many attempts. Wait a few minutes and try again." };
   }
   const rows = await sql<Record<string, unknown>>(
@@ -145,7 +150,7 @@ export async function loginOfficer(
   );
   const row = rows[0];
   const match = row ? await verifyPassword(password, textCell(row.password_hash)) : false;
-  await sql("insert into login_attempts (email, succeeded) values ($1, $2)", [email, match]);
+  await sql("insert into login_attempts (email, succeeded, client_key) values ($1, $2, $3)", [email, match, clientKey]);
   if (!row || !match) return { ok: false, error: "Email or password is not right." };
   const token = randomBytes(32).toString("base64url");
   await sql(

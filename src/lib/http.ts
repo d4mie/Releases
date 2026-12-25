@@ -5,17 +5,18 @@ export function jsonError(error: string, status: number): NextResponse {
   return NextResponse.json({ error }, { status });
 }
 
-/** Same-origin writes only. See the desk's session cookie notes in auth.ts. */
+/** Same-origin writes only. A missing Sec-Fetch-Site header is refused. */
 export function csrfError(request: Request): string | null {
   if (request.method === "GET" || request.method === "HEAD") return null;
   const site = request.headers.get("sec-fetch-site");
   if (site === "same-origin" || site === "none") return null;
-  if (site == null) {
-    const origin = request.headers.get("origin");
-    if (origin && origin !== "null") return null;
-    return "This action was blocked. Reload the page and try again.";
-  }
   return "This action was blocked. Reload the page and try again.";
+}
+
+export function clientKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const raw = forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
+  return raw.slice(0, 80);
 }
 
 export async function readJson(

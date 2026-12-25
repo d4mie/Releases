@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createOfficer, officerCount, requestIsSecure, sessionCookie } from "@/lib/auth";
-import { csrfError, jsonError, readJson, str } from "@/lib/http";
+import { clientKey, csrfError, jsonError, readJson, str } from "@/lib/http";
 
 export async function POST(request: Request) {
   const blocked = csrfError(request);
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   });
   if (!created.ok) return jsonError(created.error, 400);
   const { loginOfficer } = await import("@/lib/auth");
-  const session = await loginOfficer(str(body.value.email), str(body.value.password));
+  const session = await loginOfficer(str(body.value.email), str(body.value.password), clientKey(request));
   if (!session.ok) return jsonError(session.error, 400);
   const response = NextResponse.json({ ok: true });
   response.headers.set("set-cookie", sessionCookie(session.token, requestIsSecure(request)));
