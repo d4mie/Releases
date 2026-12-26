@@ -6,9 +6,9 @@ Starter letters are placeholders. Edit and save them in the app before they are 
 
 ## Sign in
 
-The first person to open the app creates the desk email and password (at least 10 characters). After that account exists, the create screen closes. Add a colleague from Settings. Everyone who can sign in sees the same files.
+On the first visit, the officer enters her own email and chooses her own password (at least 10 characters). After that account exists, the create screen closes. Add a colleague from Settings. Everyone who can sign in sees the same files.
 
-Create that first account before you share the link. Sample cases are fictional and labelled **sample**. Remove them from Today when real work starts.
+Sample cases are fictional and labelled **sample**. Remove them from Today when real work starts.
 
 ## What the desk tracks
 
