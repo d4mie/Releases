@@ -19,6 +19,7 @@ export function LoginForm({ mode }: { mode: "setup" | "login" }) {
       title: form.get("title"),
       email: form.get("email"),
       password: form.get("password"),
+      setupCode: form.get("setupCode"),
     });
     if (!result.ok) {
       setPending(false);
@@ -58,7 +59,13 @@ export function LoginForm({ mode }: { mode: "setup" | "login" }) {
           required
         />
       </label>
-      {setup ? <p className="text-sm text-ink/70">At least 10 characters. This screen closes once the first account exists.</p> : null}
+      {setup ? (
+        <label className="field">
+          <span>Setup code</span>
+          <input className="input" name="setupCode" type="password" autoComplete="one-time-code" required />
+        </label>
+      ) : null}
+      {setup ? <p className="text-sm text-ink/70">Use the setup code you were sent. Choose your own password, at least 10 characters. This screen closes once the first account exists.</p> : null}
       <button className="btn" type="submit" disabled={pending}>
         {pending ? "Please wait…" : setup ? "Create the desk sign-in" : "Sign in"}
       </button>

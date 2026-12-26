@@ -16,7 +16,7 @@ export default async function LoginPage() {
         <h1 className="mt-2 font-serif text-4xl text-forest-deep">Complaints Desk</h1>
         <p className="mt-3 text-sm leading-6 text-ink/75">
           {setup
-            ? "On this first visit, enter your email and choose your own password. After that, this screen only accepts that sign-in. You can add a colleague from Settings."
+            ? "On this first visit, enter the setup code, your email, and a password you choose. After that, this screen only accepts that sign-in. You can add a colleague from Settings."
             : "Sign in with the desk email and password. This is not the government portal."}
         </p>
         <div className="mt-6">

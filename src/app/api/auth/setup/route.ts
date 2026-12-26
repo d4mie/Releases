@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createOfficer, officerCount, requestIsSecure, sessionCookie } from "@/lib/auth";
 import { clientKey, csrfError, jsonError, readJson, str } from "@/lib/http";
+import { configuredSetupCode, setupCodeMatches } from "@/lib/setup-code";
+import { sql } from "@/lib/db";
 
 export async function POST(request: Request) {
   const blocked = csrfError(request);
@@ -8,6 +10,22 @@ export async function POST(request: Request) {
   if ((await officerCount()) > 0) return jsonError("The desk already has a sign-in. Use that email and password.", 403);
   const body = await readJson(request, 4000);
   if (!body.ok) return jsonError(body.error, 400);
+  const expected = configuredSetupCode();
+  if (expected === "") return jsonError("The first account cannot be created until the setup code is set.", 503);
+  const client = clientKey(request);
+  const recent = await sql<{ count: string }>(
+    `select count(*)::text as count from login_attempts
+     where email = 'setup' and succeeded = false and client_key = $1
+       and created_at > now() - interval '15 minutes'`,
+    [client],
+  );
+  if (Number(recent[0]?.count ?? 0) >= 8) {
+    return jsonError("Too many attempts. Wait a few minutes and try again.", 429);
+  }
+  const given = str(body.value.setupCode);
+  const matched = setupCodeMatches(given, expected);
+  await sql("insert into login_attempts (email, succeeded, client_key) values ('setup', $1, $2)", [matched, client]);
+  if (!matched) return jsonError("That setup code is not right.", 403);
   const created = await createOfficer({
     email: str(body.value.email),
     name: str(body.value.name),

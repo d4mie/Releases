@@ -6,7 +6,7 @@ Starter letters are placeholders. Edit and save them in the app before they are 
 
 ## Sign in
 
-On the first visit, the officer enters her own email and chooses her own password (at least 10 characters). After that account exists, the create screen closes. Add a colleague from Settings. Everyone who can sign in sees the same files.
+On the first visit, the officer enters the one-time setup code, her own email, and a password she chooses (at least 10 characters). After that account exists, the create screen closes and later sign-in is email and password only. Add a colleague from Settings. Everyone who can sign in sees the same files.
 
 Sample cases are fictional and labelled **sample**. Remove them from Today when real work starts.
 
@@ -29,6 +29,7 @@ Deadlines use the date you log, in Africa/Lagos. Calendar days are the default. 
 | `DATABASE_URL` | Postgres connection. Hosting sets this when the app is published. Leave it unset locally; the app then uses a private file database (`.pglite/`). |
 | `OPENAI_API_KEY` | Optional. Turns on the advisory mandate check, reply classification, and draft polishing. Those features send the complaint text or the draft to OpenAI. Without the key, the desk shows a checklist and a keyword hint, and letters are not rewritten. |
 | `OPENAI_MODEL` | Optional. Defaults to `gpt-4o-mini`. |
+| `COMPLAINTS_DESK_SETUP_CODE` | Required to create the first account. Hosting supplies it. It is not stored in the source. After the first account exists, the code is no longer used. |
 
 Do not put complainant records or passwords in the source tree. AI calls, when the key is set, send the complaint text or the draft to OpenAI. The result is labelled advisory and is not legal advice. It does not move the file.
 
