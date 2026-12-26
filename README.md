@@ -27,7 +27,7 @@ Deadlines use the date you log, in Africa/Lagos. Calendar days are the default. 
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | Postgres connection. Hosting sets this when the app is published. Leave it unset locally; the app then uses a private file database (`.pglite/`). |
-| `OPENAI_API_KEY` | Optional. Turns on the advisory mandate check, reply classification, and draft polishing. Without it, the desk shows a checklist and a keyword hint, and letters are not rewritten. |
+| `OPENAI_API_KEY` | Optional. Turns on the advisory mandate check, reply classification, and draft polishing. Those features send the complaint text or the draft to OpenAI. Without the key, the desk shows a checklist and a keyword hint, and letters are not rewritten. |
 | `OPENAI_MODEL` | Optional. Defaults to `gpt-4o-mini`. |
 
 Do not put complainant records or passwords in the source tree. AI calls, when the key is set, send the complaint text or the draft to OpenAI. The result is labelled advisory and is not legal advice. It does not move the file.

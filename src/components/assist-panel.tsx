@@ -29,7 +29,7 @@ export function AssistPanel({ caseId, aiOn }: { caseId: string; aiOn: boolean })
     <div className="grid gap-4">
       <p className="text-sm text-ink/70">
         {aiOn
-          ? "AI readings are advisory. They are not legal advice, and they do not move the file. A mandate check or a polish sends the text to the AI provider."
+          ? "AI readings are advisory. They are not legal advice, and they do not move the file. A mandate check, a reply summary, or a polish sends the complaint text to OpenAI."
           : "No AI key is set, so this stays on a checklist and a keyword hint. The file still moves with the buttons above."}
       </p>
       <Alert message={error} />

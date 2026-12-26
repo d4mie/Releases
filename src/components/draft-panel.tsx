@@ -214,6 +214,7 @@ export function DraftPanel({
         <button className="btn-brass" type="button" onClick={() => void polish()} disabled={pending}>
           {pending ? "Polishing…" : "Polish with AI"}
         </button>
+        <p className="self-center text-sm text-ink/70">Polish sends this draft to OpenAI.</p>
       </div>
       {polished ? (
         <article className="rounded-lg border border-brass/40 bg-amber-50/40 p-4">
