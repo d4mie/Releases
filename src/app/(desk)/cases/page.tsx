@@ -9,7 +9,7 @@ import { ensureReady } from "@/lib/ready";
 export default async function CasesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; stage?: string; sector?: string; clock?: string }>;
+  searchParams: Promise<{ q?: string; stage?: string; sector?: string; clock?: string; page?: string }>;
 }) {
   const query = await searchParams;
   const filters = {
@@ -20,17 +20,36 @@ export default async function CasesPage({
   };
   const today = todayInLagos();
   await ensureReady();
-  const files = await listCases(filters, today);
+  const listed = await listCases(filters, today, Number(query.page ?? "1"));
+  const files = listed.files;
+  const pages = Math.max(1, Math.ceil(listed.total / listed.pageSize));
+  const pageHref = (page: number) => {
+    const params = new URLSearchParams();
+    if (filters.q) params.set("q", filters.q);
+    if (filters.stage) params.set("stage", filters.stage);
+    if (filters.sector) params.set("sector", filters.sector);
+    if (filters.clock) params.set("clock", filters.clock);
+    if (page > 1) params.set("page", String(page));
+    const text = params.toString();
+    return text ? `/cases?${text}` : "/cases";
+  };
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-serif text-4xl">Cases</h1>
-          <p className="text-sm text-ink/70">{files.length} showing. Search looks at the reference, the names, and the summary.</p>
+          <p className="text-sm text-ink/70">
+            {listed.total} {listed.total === 1 ? "file matches" : "files match"}. Showing {files.length} on page {listed.page} of {pages}. Search looks at the reference, the names, and the summary.
+          </p>
         </div>
-        <Link className="btn" href="/cases/new">
-          New case
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link className="btn-brass" href="/cases/import">
+            Import spreadsheet
+          </Link>
+          <Link className="btn" href="/cases/new">
+            New case
+          </Link>
+        </div>
       </div>
       <form className="card grid gap-3 p-4 md:grid-cols-4" method="get">
         <label className="field md:col-span-4">
@@ -53,14 +72,16 @@ export default async function CasesPage({
           <select className="input" name="sector" defaultValue={filters.sector}>
             <option value="">Any sector</option>
             {SECTORS.map((sector) => (
-              <option key={sector}>{sector}</option>
+              <option key={sector} value={sector}>
+                {sector}
+              </option>
             ))}
           </select>
         </label>
         <label className="field">
           <span>Clock</span>
           <select className="input" name="clock" defaultValue={filters.clock}>
-            <option value="">Any</option>
+            <option value="">Any clock</option>
             <option value="open">Open</option>
             <option value="closed">Closed</option>
             <option value="due_today">Due today</option>
@@ -94,6 +115,20 @@ export default async function CasesPage({
           </li>
         ))}
       </ul>
+      {pages > 1 ? (
+        <nav className="flex flex-wrap items-center gap-3 text-sm" aria-label="Case pages">
+          {listed.page > 1 ? (
+            <Link className="btn" href={pageHref(listed.page - 1)}>
+              Previous
+            </Link>
+          ) : null}
+          {listed.page < pages ? (
+            <Link className="btn" href={pageHref(listed.page + 1)}>
+              Next
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </div>
   );
 }

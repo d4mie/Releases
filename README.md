@@ -10,6 +10,8 @@ On the first visit, the officer enters the one-time setup code, her own email, a
 
 Sample cases are fictional and labelled **sample**. Remove them from Today when real work starts.
 
+Cases can be added one at a time, or imported from a CSV, `.xlsx`, or `.xls` spreadsheet of up to 2,000 rows. Download the template from Import spreadsheet, check the column mapping and the row list, then import. A failed import saves nothing.
+
 ## What the desk tracks
 
 1. Preliminary assessment: within mandate, or close and redirect.

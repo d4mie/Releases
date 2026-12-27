@@ -87,7 +87,7 @@ export function casesToCsv(files: CaseFile[]): string {
 export async function exportCsv(): Promise<string> {
   const rows = await sql<Record<string, unknown>>(
     `select ref, stage, sector, complainant_name, respondent_name, received_on, deadline_on, summary, is_sample
-     from cases order by ref limit 5000`,
+     from cases order by ref limit 20000`,
   );
   const files: CaseFile[] = rows.map((row) => ({
     id: "",

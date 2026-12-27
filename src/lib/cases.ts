@@ -231,15 +231,19 @@ export type CaseFilters = {
   clock: string;
 };
 
-export async function listCases(filters: CaseFilters, today = todayInLagos()): Promise<CaseFile[]> {
+export const CASE_PAGE_SIZE = 50;
+
+export async function listCases(
+  filters: CaseFilters,
+  today = todayInLagos(),
+  page = 1,
+): Promise<{ files: CaseFile[]; total: number; page: number; pageSize: number }> {
   const q = filters.q.trim().slice(0, 120).replace(/[%_\\]/g, "");
   const like = q === "" ? "" : `%${q}%`;
   const stage = isStage(filters.stage) ? filters.stage : "";
   const sector = filters.sector.trim().slice(0, 80);
   const clock = filters.clock;
-  const rows = await sql<Record<string, unknown>>(
-    `select ${CASE_COLUMNS} from cases
-     where ($1 = '' or ref ilike $2 or complainant_name ilike $2 or respondent_name ilike $2 or summary ilike $2)
+  const where = `where ($1 = '' or ref ilike $2 or complainant_name ilike $2 or respondent_name ilike $2 or summary ilike $2)
        and ($3 = '' or stage = $3)
        and ($4 = '' or sector = $4)
        and (
@@ -248,12 +252,21 @@ export async function listCases(filters: CaseFilters, today = todayInLagos()): P
          or ($5 = 'closed' and stage in ('out_of_mandate', 'closed_resolved', 'closed_mediated'))
          or ($5 = 'due_today' and stage in ('with_respondent', 'reminder_sent') and deadline_on = $6::date)
          or ($5 = 'overdue' and stage in ('with_respondent', 'reminder_sent') and deadline_on < $6::date)
-       )
-     order by updated_at desc
-     limit 200`,
-    [q === "" ? "" : "search", like, stage, sector, clock, today],
+       )`;
+  const params = [q === "" ? "" : "search", like, stage, sector, clock, today];
+  const counted = await sql<{ total: string }>(`select count(*)::text as total from cases ${where}`, params);
+  const total = Number(counted[0]?.total ?? 0);
+  const pageSize = CASE_PAGE_SIZE;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(Math.max(1, Math.floor(page) || 1), pages);
+  const rows = await sql<Record<string, unknown>>(
+    `select ${CASE_COLUMNS} from cases
+     ${where}
+     order by updated_at desc, id desc
+     limit $7 offset $8`,
+    [...params, pageSize, (safePage - 1) * pageSize],
   );
-  return rows.map(mapCase);
+  return { files: rows.map(mapCase), total, page: safePage, pageSize };
 }
 
 export type Activity = {
@@ -269,23 +282,36 @@ export async function dashboard(today = todayInLagos()): Promise<{
   overdue: CaseFile[];
   dueToday: CaseFile[];
   upcoming: CaseFile[];
+  overdueCount: number;
+  dueTodayCount: number;
+  upcomingCount: number;
   openCount: number;
   sampleCount: number;
   recent: Activity[];
 }> {
-  const [clockRows, counts, recentRows] = await Promise.all([
+  const clockWhere = `stage in ('with_respondent', 'reminder_sent') and deadline_on is not null`;
+  const [overdueRows, dueRows, upcomingRows, counts, recentRows] = await Promise.all([
     sql<Record<string, unknown>>(
-      `select ${CASE_COLUMNS} from cases
-       where stage in ('with_respondent', 'reminder_sent') and deadline_on is not null and deadline_on <= ($1::date + 3)
-       order by deadline_on, ref
-       limit 100`,
+      `select ${CASE_COLUMNS} from cases where ${clockWhere} and deadline_on < $1::date order by deadline_on, ref limit 50`,
       [today],
     ),
-    sql<{ open_count: string; sample_count: string }>(
+    sql<Record<string, unknown>>(
+      `select ${CASE_COLUMNS} from cases where ${clockWhere} and deadline_on = $1::date order by ref limit 50`,
+      [today],
+    ),
+    sql<Record<string, unknown>>(
+      `select ${CASE_COLUMNS} from cases where ${clockWhere} and deadline_on > $1::date and deadline_on <= ($1::date + 3) order by deadline_on, ref limit 50`,
+      [today],
+    ),
+    sql<{ open_count: string; sample_count: string; overdue_count: string; due_count: string; upcoming_count: string }>(
       `select
          count(*) filter (where stage not in ('out_of_mandate', 'closed_resolved', 'closed_mediated'))::text as open_count,
-         count(*) filter (where is_sample)::text as sample_count
+         count(*) filter (where is_sample)::text as sample_count,
+         count(*) filter (where ${clockWhere} and deadline_on < $1::date)::text as overdue_count,
+         count(*) filter (where ${clockWhere} and deadline_on = $1::date)::text as due_count,
+         count(*) filter (where ${clockWhere} and deadline_on > $1::date and deadline_on <= ($1::date + 3))::text as upcoming_count
        from cases`,
+      [today],
     ),
     sql<Record<string, unknown>>(
       `select e.id, e.action, e.note, e.occurred_on, c.ref, c.id as case_id
@@ -295,11 +321,13 @@ export async function dashboard(today = todayInLagos()): Promise<{
        limit 8`,
     ),
   ]);
-  const files = clockRows.map(mapCase);
   return {
-    overdue: files.filter((file) => clockOf(file, today) === "overdue"),
-    dueToday: files.filter((file) => clockOf(file, today) === "due_today"),
-    upcoming: files.filter((file) => clockOf(file, today) === "upcoming"),
+    overdue: overdueRows.map(mapCase),
+    dueToday: dueRows.map(mapCase),
+    upcoming: upcomingRows.map(mapCase),
+    overdueCount: Number(counts[0]?.overdue_count ?? 0),
+    dueTodayCount: Number(counts[0]?.due_count ?? 0),
+    upcomingCount: Number(counts[0]?.upcoming_count ?? 0),
     openCount: Number(counts[0]?.open_count ?? 0),
     sampleCount: Number(counts[0]?.sample_count ?? 0),
     recent: recentRows.map((row) => ({

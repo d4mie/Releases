@@ -28,11 +28,26 @@ function FileRow({ file, today }: { file: CaseFile; today: string }) {
   );
 }
 
-function Pile({ title, files, today, empty }: { title: string; files: CaseFile[]; today: string; empty: string }) {
+function Pile({
+  title,
+  files,
+  total,
+  today,
+  empty,
+}: {
+  title: string;
+  files: CaseFile[];
+  total: number;
+  today: string;
+  empty: string;
+}) {
   return (
     <section className="card p-4">
       <h2 className="font-serif text-2xl">{title}</h2>
-      <p className="text-sm text-ink/60">{files.length}</p>
+      <p className="text-sm text-ink/60">
+        {total}
+        {total > files.length ? ` · showing the first ${files.length}` : ""}
+      </p>
       {files.length === 0 ? <p className="mt-3 text-sm text-ink/70">{empty}</p> : null}
       <ul className="mt-2 divide-y divide-line">
         {files.map((file) => (
@@ -69,9 +84,9 @@ export default async function HomePage() {
         </section>
       ) : null}
       <div className="grid gap-4 lg:grid-cols-3">
-        <Pile title="Overdue" files={board.overdue} today={today} empty="Nothing is overdue." />
-        <Pile title="Due today" files={board.dueToday} today={today} empty="Nothing is due today." />
-        <Pile title="Coming up" files={board.upcoming} today={today} empty="No clock falls in the next three days." />
+        <Pile title="Overdue" files={board.overdue} total={board.overdueCount} today={today} empty="Nothing is overdue." />
+        <Pile title="Due today" files={board.dueToday} total={board.dueTodayCount} today={today} empty="Nothing is due today." />
+        <Pile title="Coming up" files={board.upcoming} total={board.upcomingCount} today={today} empty="No clock falls in the next three days." />
       </div>
       <section className="card p-4">
         <h2 className="font-serif text-2xl">Latest on the files</h2>
