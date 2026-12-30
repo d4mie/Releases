@@ -61,6 +61,7 @@ export function casesToCsv(files: CaseFile[]): string {
     "received_on",
     "deadline_on",
     "summary",
+    "short_summary",
     "sample",
   ];
   const lines = [header.join(",")];
@@ -75,6 +76,7 @@ export function casesToCsv(files: CaseFile[]): string {
         file.receivedOn,
         file.deadlineOn ?? "",
         file.summary,
+        file.shortSummary,
         file.isSample ? "yes" : "no",
       ]
         .map(csvCell)
@@ -86,7 +88,7 @@ export function casesToCsv(files: CaseFile[]): string {
 
 export async function exportCsv(): Promise<string> {
   const rows = await sql<Record<string, unknown>>(
-    `select ref, stage, sector, complainant_name, respondent_name, received_on, deadline_on, summary, is_sample
+    `select ref, stage, sector, complainant_name, respondent_name, received_on, deadline_on, summary, short_summary, is_sample
      from cases order by ref limit 20000`,
   );
   const files: CaseFile[] = rows.map((row) => ({
@@ -100,6 +102,9 @@ export async function exportCsv(): Promise<string> {
     respondentEmail: "",
     respondentAddress: "",
     summary: textCell(row.summary),
+    shortSummary: textCell(row.short_summary),
+    summarySource: "",
+    pdfName: null,
     sector: textCell(row.sector),
     stage: textCell(row.stage) as CaseFile["stage"],
     receivedOn: dateCell(row.received_on) ?? "",

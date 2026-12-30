@@ -43,6 +43,9 @@ export default async function CasesPage({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link className="btn-brass" href="/cases/pdfs">
+            Upload PDFs
+          </Link>
           <Link className="btn-brass" href="/cases/import">
             Import spreadsheet
           </Link>

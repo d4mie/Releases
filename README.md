@@ -10,7 +10,7 @@ On the first visit, the officer enters the one-time setup code, her own email, a
 
 Sample cases are fictional and labelled **sample**. Remove them from Today when real work starts.
 
-Cases can be added one at a time, or imported from a CSV, `.xlsx`, or `.xls` spreadsheet of up to 2,000 rows. Download the template from Import spreadsheet, check the column mapping and the row list, then import. A failed import saves nothing.
+Cases can be added one at a time, from uploaded complaint PDFs, or imported from a CSV, `.xlsx`, or `.xls` spreadsheet of up to 2,000 rows. Download the template from Import spreadsheet, check the column mapping and the row list, then import. A failed import saves nothing.
 
 ## What the desk tracks
 
@@ -29,7 +29,8 @@ Deadlines use the date you log, in Africa/Lagos. Calendar days are the default. 
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | Postgres connection. Hosting sets this when the app is published. Leave it unset locally; the app then uses a private file database (`.pglite/`). |
-| `OPENAI_API_KEY` | Optional. Turns on the advisory mandate check, reply classification, and draft polishing. Those features send the complaint text or the draft to OpenAI. Without the key, the desk shows a checklist and a keyword hint, and letters are not rewritten. |
+| `OPENAI_API_KEY` | Optional. Turns on the advisory mandate check, reply classification, draft polishing, and PDF field reading. Those features send the complaint text or the draft to OpenAI. Without a key, the desk shows a checklist and a keyword hint, and PDF fields come from the form labels. |
+| `GEMINI_API_KEY` | Optional. If set, PDF upload uses Gemini instead of OpenAI, including for scanned PDFs. Complaint text is sent to Google. |
 | `OPENAI_MODEL` | Optional. Defaults to `gpt-4o-mini`. |
 | `COMPLAINTS_DESK_SETUP_CODE` | Required to create the first account. Hosting supplies it. It is not stored in the source. After the first account exists, the code is no longer used. |
 

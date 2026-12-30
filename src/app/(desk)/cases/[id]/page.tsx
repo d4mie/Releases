@@ -112,7 +112,26 @@ export default async function CasePage({
               <dd>{formatLongDate(file.receivedOn)}</dd>
             </div>
           </dl>
+          {file.shortSummary ? (
+            <div className="mt-4 rounded-md bg-paper px-3 py-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-forest">
+                {file.summarySource === "gemini"
+                  ? "AI summary from Gemini"
+                  : file.summarySource === "openai"
+                    ? "AI summary from OpenAI"
+                    : "Key excerpt, not an AI summary"}
+              </p>
+              <p className="mt-1 text-sm leading-6">{file.shortSummary}</p>
+            </div>
+          ) : null}
           <p className="mt-4 whitespace-pre-wrap text-sm leading-6">{file.summary}</p>
+          {file.pdfName ? (
+            <p className="mt-3 text-sm">
+              <a className="text-forest underline" href={`/api/cases/${file.id}/pdf`}>
+                Open the original PDF ({file.pdfName})
+              </a>
+            </p>
+          ) : null}
         </section>
         <section className="card p-4">
           <h2 className="font-serif text-2xl">Next step</h2>

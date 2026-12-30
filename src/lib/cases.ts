@@ -24,6 +24,9 @@ export type CaseFile = {
   respondentEmail: string;
   respondentAddress: string;
   summary: string;
+  shortSummary: string;
+  summarySource: string;
+  pdfName: string | null;
   sector: string;
   stage: Stage;
   receivedOn: string;
@@ -48,7 +51,7 @@ export type CaseEvent = {
 };
 
 const CASE_COLUMNS = `id, ref, complainant_name, complainant_email, complainant_phone, complainant_address,
-  respondent_name, respondent_email, respondent_address, summary, sector, stage, received_on,
+  respondent_name, respondent_email, respondent_address, summary, short_summary, summary_source, sector, stage, received_on,
   deadline_on, deadline_kind, deadline_mode, is_sample, closed_at, updated_at`;
 
 function mapCase(row: Record<string, unknown>): CaseFile {
@@ -67,6 +70,9 @@ function mapCase(row: Record<string, unknown>): CaseFile {
     respondentEmail: textCell(row.respondent_email),
     respondentAddress: textCell(row.respondent_address),
     summary: textCell(row.summary),
+    shortSummary: textCell(row.short_summary),
+    summarySource: textCell(row.summary_source),
+    pdfName: null,
     sector: textCell(row.sector),
     stage,
     receivedOn: dateCell(row.received_on) ?? "",
@@ -216,12 +222,15 @@ export async function createCase(
 export async function getCase(id: string): Promise<{ file: CaseFile; events: CaseEvent[] } | null> {
   const rows = await sql<Record<string, unknown>>(`select ${CASE_COLUMNS} from cases where id = $1`, [id]);
   if (!rows[0]) return null;
+  const pdf = await sql<{ filename: string }>("select filename from case_pdfs where case_id = $1 order by id limit 1", [id]);
   const events = await sql<Record<string, unknown>>(
     `select id, action, from_stage, to_stage, note, channel, occurred_on, actor_email, created_at
      from case_events where case_id = $1 order by occurred_on, id`,
     [id],
   );
-  return { file: mapCase(rows[0]), events: events.map(mapEvent) };
+  const file = mapCase(rows[0]);
+  file.pdfName = pdf[0] ? textCell(pdf[0].filename) : null;
+  return { file, events: events.map(mapEvent) };
 }
 
 export type CaseFilters = {
@@ -243,7 +252,7 @@ export async function listCases(
   const stage = isStage(filters.stage) ? filters.stage : "";
   const sector = filters.sector.trim().slice(0, 80);
   const clock = filters.clock;
-  const where = `where ($1 = '' or ref ilike $2 or complainant_name ilike $2 or respondent_name ilike $2 or summary ilike $2)
+  const where = `where ($1 = '' or ref ilike $2 or complainant_name ilike $2 or respondent_name ilike $2 or summary ilike $2 or short_summary ilike $2)
        and ($3 = '' or stage = $3)
        and ($4 = '' or sector = $4)
        and (
