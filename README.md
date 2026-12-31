@@ -33,6 +33,7 @@ Deadlines use the date you log, in Africa/Lagos. Calendar days are the default. 
 | `GEMINI_API_KEY` | Optional. If set, PDF upload uses Gemini instead of OpenAI, including for scanned PDFs. Complaint text is sent to Google. |
 | `OPENAI_MODEL` | Optional. Defaults to `gpt-4o-mini`. |
 | `COMPLAINTS_DESK_SETUP_CODE_NEW` | Required to create the first account. Hosting supplies it. It is not stored in the source. After the first account exists, the code is no longer used. The earlier setup-code name is no longer read. |
+| `DESK_ACTIVITY_WEBHOOK_SECRET` | Optional. Sender key for the sign-in alert webhook. If it is missing, sign-in still works and the activity log records that the alert was skipped. |
 
 Do not put complainant records or passwords in the source tree. AI calls, when the key is set, send the complaint text or the draft to OpenAI. The result is labelled advisory and is not legal advice. It does not move the file.
 

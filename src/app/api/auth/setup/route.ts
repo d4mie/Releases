@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createOfficer, officerCount, requestIsSecure, sessionCookie } from "@/lib/auth";
 import { clientKey, csrfError, jsonError, readJson, str } from "@/lib/http";
 import { configuredSetupCode, setupCodeMatches } from "@/lib/setup-code";
+import { recordActivity } from "@/lib/activity";
+import { sendSignInAlert } from "@/lib/activity-webhook";
 import { sql } from "@/lib/db";
 
 export async function POST(request: Request) {
@@ -25,7 +27,10 @@ export async function POST(request: Request) {
   const given = str(body.value.setupCode);
   const matched = setupCodeMatches(given, expected);
   await sql("insert into login_attempts (email, succeeded, client_key) values ('setup', $1, $2)", [matched, client]);
-  if (!matched) return jsonError("That setup code is not right.", 403);
+  if (!matched) {
+    await recordActivity({ kind: "setup_failed", detail: "First-account setup failed." });
+    return jsonError("That setup code is not right.", 403);
+  }
   const created = await createOfficer({
     email: str(body.value.email),
     name: str(body.value.name),
@@ -37,6 +42,19 @@ export async function POST(request: Request) {
   const { loginOfficer } = await import("@/lib/auth");
   const session = await loginOfficer(str(body.value.email), str(body.value.password), clientKey(request));
   if (!session.ok) return jsonError(session.error, 400);
+  await recordActivity({
+    kind: "first_account_created",
+    actorName: session.officer.name,
+    actorEmail: session.officer.email,
+    detail: "First desk account created.",
+  });
+  await sendSignInAlert({
+    event: "first_account_created",
+    name: session.officer.name,
+    email: session.officer.email,
+    at: new Date().toISOString(),
+    alertKey: `first_account:${session.officer.id}`,
+  });
   const response = NextResponse.json({ ok: true });
   response.headers.set("set-cookie", sessionCookie(session.token, requestIsSecure(request)));
   return response;

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HolidayEditor, LetterheadForm, OfficerForm, ProfileForm } from "@/components/settings-forms";
 import { currentOfficer } from "@/lib/session";
 import { listHolidays, loadSettings } from "@/lib/settings";
@@ -16,6 +17,11 @@ export default async function SettingsPage() {
         <h1 className="font-serif text-4xl">Settings</h1>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-ink/75">
           The letterhead is plain text you control. Leave the crest off until your office gives you one to use.
+        </p>
+        <p className="mt-2 text-sm">
+          <Link className="text-forest underline" href="/settings/activity">
+            Activity log
+          </Link>
         </p>
       </div>
       <section className="card p-4 sm:p-6">

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isOfficer, jsonError, readJson, requireOfficer, str } from "@/lib/http";
+import { recordActivity } from "@/lib/activity";
 import { commitPdfBatch, type PdfCommitItem } from "@/lib/pdf-upload";
 import { emptyFields, type PdfFields } from "@/domain/pdf-fields";
 
@@ -30,5 +31,11 @@ export async function POST(request: Request) {
   });
   const result = await commitPdfBatch(officer, str(body.value.batchId), items);
   if (!result.ok) return jsonError(result.error, 400);
+  await recordActivity({
+    kind: "pdf_uploaded",
+    actorName: officer.name,
+    actorEmail: officer.email,
+    detail: `${result.created} cases opened from uploaded PDFs.`,
+  });
   return NextResponse.json(result);
 }

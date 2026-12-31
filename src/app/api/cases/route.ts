@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { recordActivity } from "@/lib/activity";
 import { createCase } from "@/lib/cases";
 import { isOfficer, jsonError, readJson, requireOfficer, str } from "@/lib/http";
 
@@ -21,5 +22,11 @@ export async function POST(request: Request) {
     note: str(body.value.note),
   });
   if (!created.ok) return jsonError(created.error, 400);
+  await recordActivity({
+    kind: "case_created",
+    actorName: officer.name,
+    actorEmail: officer.email,
+    detail: `Case ${created.ref} created.`,
+  });
   return NextResponse.json(created);
 }
