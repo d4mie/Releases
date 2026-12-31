@@ -32,7 +32,7 @@ Deadlines use the date you log, in Africa/Lagos. Calendar days are the default. 
 | `OPENAI_API_KEY` | Optional. Turns on the advisory mandate check, reply classification, draft polishing, and PDF field reading. Those features send the complaint text or the draft to OpenAI. Without a key, the desk shows a checklist and a keyword hint, and PDF fields come from the form labels. |
 | `GEMINI_API_KEY` | Optional. If set, PDF upload uses Gemini instead of OpenAI, including for scanned PDFs. Complaint text is sent to Google. |
 | `OPENAI_MODEL` | Optional. Defaults to `gpt-4o-mini`. |
-| `COMPLAINTS_DESK_SETUP_CODE` | Required to create the first account. Hosting supplies it. It is not stored in the source. After the first account exists, the code is no longer used. |
+| `COMPLAINTS_DESK_SETUP_CODE_NEW` | Required to create the first account. Hosting supplies it. It is not stored in the source. After the first account exists, the code is no longer used. The earlier setup-code name is no longer read. |
 
 Do not put complainant records or passwords in the source tree. AI calls, when the key is set, send the complaint text or the draft to OpenAI. The result is labelled advisory and is not legal advice. It does not move the file.
 
